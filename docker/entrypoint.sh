@@ -6,10 +6,13 @@ PORT="${PORT:-8080}"
 sed -ri "s/^Listen 80$/Listen ${PORT}/" /etc/apache2/ports.conf
 sed -ri "s/:80>/:${PORT}>/" /etc/apache2/sites-available/000-default.conf
 
-# Ensure an app key exists (falls back if APP_KEY env not set)
-if [ -z "${APP_KEY}" ]; then
-    php artisan key:generate --force || true
-fi
+# Ensure a VALID Laravel app key. Some platforms inject a random value that is
+# not in Laravel's required "base64:" 32-byte format, which causes HTTP 500 on
+# every request that touches cookies/sessions. Regenerate a valid one in-process.
+case "${APP_KEY}" in
+    base64:*) : ;;                       # already valid, keep it
+    *) export APP_KEY="$(php artisan key:generate --show)" ;;
+esac
 
 # Cache config/routes/views for production performance
 php artisan config:cache || true

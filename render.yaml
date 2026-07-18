@@ -12,8 +12,10 @@ services:
         value: production
       - key: APP_DEBUG
         value: "false"
+      # Leave APP_KEY unset here; the container generates a valid base64 key on boot.
+      # For a STABLE key across deploys, set it manually with: php artisan key:generate --show
       - key: APP_KEY
-        generateValue: true
+        sync: false
       - key: APP_LOCALE
         value: ar
       - key: APP_FALLBACK_LOCALE
