@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -e
+
+# Render (and most PaaS) inject the port to listen on via $PORT.
+PORT="${PORT:-8080}"
+sed -ri "s/^Listen 80$/Listen ${PORT}/" /etc/apache2/ports.conf
+sed -ri "s/:80>/:${PORT}>/" /etc/apache2/sites-available/000-default.conf
+
+# Ensure an app key exists (falls back if APP_KEY env not set)
+if [ -z "${APP_KEY}" ]; then
+    php artisan key:generate --force || true
+fi
+
+# Cache config/routes/views for production performance
+php artisan config:cache || true
+php artisan route:cache || true
+php artisan view:cache || true
+
+# Run migrations. Seed only on first deploy (empty database).
+php artisan migrate --force || true
+
+USERS_COUNT=$(php artisan tinker --execute="echo \DB::table('users')->count();" 2>/dev/null | tail -n1 | tr -d '[:space:]')
+if [ "${USERS_COUNT}" = "0" ]; then
+    echo "Empty database detected — seeding initial data..."
+    php artisan db:seed --force || true
+fi
+
+php artisan storage:link || true
+
+exec apache2-foreground
