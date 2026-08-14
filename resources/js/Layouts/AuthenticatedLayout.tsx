@@ -79,13 +79,6 @@ export default function Authenticated({
                                     <Dropdown.Link href={route('profile.edit')}>
                                         الملف الشخصي
                                     </Dropdown.Link>
-                                    <Dropdown.Link
-                                        href={route('logout')}
-                                        method="post"
-                                        as="button"
-                                    >
-                                        تسجيل الخروج
-                                    </Dropdown.Link>
                                 </Dropdown.Content>
                             </Dropdown>
                         </div>
@@ -139,9 +132,6 @@ export default function Authenticated({
                         </div>
                         <div className="mt-3 space-y-1">
                             <ResponsiveNavLink href={route('profile.edit')}>الملف الشخصي</ResponsiveNavLink>
-                            <ResponsiveNavLink method="post" href={route('logout')} as="button">
-                                تسجيل الخروج
-                            </ResponsiveNavLink>
                         </div>
                     </div>
                 </div>
